@@ -1,14 +1,11 @@
-export type TokenPrice = {
-  inputPerMillion: number
-  outputPerMillion: number
-}
+import type { PriceSet } from './pricing'
+
+export type TokenPrice = Pick<PriceSet, 'input' | 'output'>
 
 const TOKENS_PER_MILLION = 1_000_000
 
 export function requestCost(price: TokenPrice, inputTokens: number, outputTokens: number): number {
-  return (
-    (inputTokens * price.inputPerMillion + outputTokens * price.outputPerMillion) / TOKENS_PER_MILLION
-  )
+  return (inputTokens * price.input + outputTokens * price.output) / TOKENS_PER_MILLION
 }
 
 export function monthlyCost(

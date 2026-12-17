@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { monthlyCost, requestCost } from './tokenCost'
 
-const price = { inputPerMillion: 2, outputPerMillion: 8 }
+const price = { input: 2, output: 8 }
 
 describe('requestCost', () => {
   it('prices input and output tokens separately per million', () => {
