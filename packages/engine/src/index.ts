@@ -12,6 +12,7 @@ export {
   type ProviderId,
 } from './pricing'
 export {
+  QUALITY_REQUIREMENTS,
   QUALITY_TIERS,
   TASK_TYPES,
   meetsRequirement,
@@ -20,7 +21,13 @@ export {
   type QualityTier,
   type TaskType,
 } from './qualityTiers'
-export { ASSUMPTIONS, type WorkloadLine } from './workload'
+export {
+  ASSUMPTIONS,
+  MAX_WORKLOAD_LINES,
+  workloadLineSchema,
+  workloadSchema,
+  type WorkloadLine,
+} from './workload'
 export {
   REQUIREMENT_LABELS,
   TASK_LABELS,

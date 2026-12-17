@@ -10,6 +10,7 @@ const gptOss = findModel('gpt-oss-120b')!
 function line(overrides: Partial<WorkloadLine> = {}): WorkloadLine {
   return {
     id: 'test',
+    name: 'Test workload',
     modelId: 'claude-sonnet-5-5',
     requestsPerMonth: 100_000,
     inputTokens: 4000,

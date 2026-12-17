@@ -9,6 +9,7 @@ const DATE = '2026-12-17'
 function line(overrides: Partial<WorkloadLine> = {}): WorkloadLine {
   return {
     id: 'test',
+    name: 'Test workload',
     modelId: 'claude-fable-5-2',
     requestsPerMonth: 100_000,
     inputTokens: 2000,

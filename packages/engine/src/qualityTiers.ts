@@ -1,10 +1,10 @@
-export type TaskType = 'chat' | 'classification' | 'summarisation' | 'code' | 'rag' | 'agentic'
+export const TASK_TYPES = ['chat', 'classification', 'summarisation', 'code', 'rag', 'agentic'] as const
+export type TaskType = (typeof TASK_TYPES)[number]
+
+export const QUALITY_REQUIREMENTS = ['frontier', 'good-enough', 'cheapest'] as const
+export type QualityRequirement = (typeof QUALITY_REQUIREMENTS)[number]
 
 export type QualityTier = 'frontier' | 'strong' | 'adequate'
-
-export type QualityRequirement = 'frontier' | 'good-enough' | 'cheapest'
-
-export const TASK_TYPES: TaskType[] = ['chat', 'classification', 'summarisation', 'code', 'rag', 'agentic']
 
 type TierTable = Readonly<Record<string, QualityTier>>
 
