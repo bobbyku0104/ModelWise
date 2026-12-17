@@ -130,7 +130,7 @@ function tradeoff(plan: Plan, line: WorkloadLine, current: ModelPricing): string
   const currentTier = qualityTier(current.id, line.task)
   let text: string
   if (!tier) text = 'Not rated for this task.'
-  else if (!currentTier) text = `Rated ${tier} for ${TASK_LABELS[line.task]}; test it on a sample of your prompts first.`
+  else if (!currentTier) text = `Rated ${tier} for ${TASK_LABELS[line.task]}.`
   else if (TIER_RANK[tier] < TIER_RANK[currentTier]) text = `Drops from ${currentTier} to ${tier} tier.`
   else if (TIER_RANK[tier] > TIER_RANK[currentTier]) text = `A higher tier than your current model.`
   else text = `Same ${tier} tier for ${TASK_LABELS[line.task]}.`
@@ -145,7 +145,8 @@ function reason(plan: Plan, line: WorkloadLine, currentCost: number, optimisedCo
 
   if (plan.kind === 'switch') {
     const percent = Math.round((1 - optimisedCost / currentCost) * 100)
-    return `${plan.model.name} is rated ${qualityTier(plan.model.id, line.task)} for ${task}, which meets your "${bar}" bar, and costs ${percent}% less.`
+    const check = qualityTier(line.modelId, line.task) === null ? ' Test it on a sample of your real prompts before switching.' : ''
+    return `${plan.model.name} is rated ${qualityTier(plan.model.id, line.task)} for ${task}, which meets your "${bar}" bar, and costs ${percent}% less.${check}`
   }
   if (plan.kind === 'route') {
     return `No cheaper model meets your "${bar}" bar for ${task}, so keep ${plan.model.name} and send an assumed ${ASSUMPTIONS.routingShare * 100}% of easy requests to ${plan.routeTo.name}.`

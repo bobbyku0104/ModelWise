@@ -39,3 +39,4 @@ export {
   type PlanOption,
   type Report,
 } from './optimizer'
+export { HIGH_SAVINGS_MONTHLY, MEANINGFUL_SAVINGS_MONTHLY, verdict, type Verdict } from './verdict'
