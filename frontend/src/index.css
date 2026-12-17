@@ -13,6 +13,8 @@
   --color-accent: #0f6b5c;
   --color-accent-strong: #0a5246;
   --color-accent-soft: #e4f2ef;
+  /* Brighter than accent: passes the chart chroma and contrast checks on white. */
+  --color-chart: #0a8a70;
 
   --color-warn: #a15c07;
   --color-danger: #b42318;

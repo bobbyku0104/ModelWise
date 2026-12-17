@@ -1,12 +1,27 @@
-import { analyzeWorkload, type Report } from '@modelwise/engine'
-import { useState } from 'react'
+import { analyzeWorkload, type Report, type WorkloadLine } from '@modelwise/engine'
+import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { WorkloadForm } from '../components/workload/WorkloadForm'
 
-const usd = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 })
+// Recharts is heavy, so the results view is only downloaded once there are results to show.
+const ReportView = lazy(() => import('../components/report/ReportView'))
+
 const today = () => new Date().toISOString().slice(0, 10)
 
+type Result = { report: Report; lines: WorkloadLine[] }
+
 export function HomePage() {
-  const [report, setReport] = useState<Report | null>(null)
+  const [result, setResult] = useState<Result | null>(null)
+  const resultsHeading = useRef<HTMLHeadingElement>(null)
+
+  useEffect(() => {
+    if (!result) return
+    resultsHeading.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    resultsHeading.current?.focus({ preventScroll: true })
+  }, [result])
+
+  function calculate(lines: WorkloadLine[]) {
+    setResult({ report: analyzeWorkload(lines, today()), lines })
+  }
 
   return (
     <main className="mx-auto max-w-3xl px-4 py-12 sm:py-16">
@@ -16,15 +31,17 @@ export function HomePage() {
       </p>
 
       <div className="mt-10">
-        <WorkloadForm onSubmit={(lines) => setReport(analyzeWorkload(lines, today()))} />
+        <WorkloadForm onSubmit={calculate} />
       </div>
 
-      {/* Temporary summary until the results page is built in the next stage. */}
-      {report && (
-        <section aria-live="polite" className="mt-8 rounded-lg border border-line bg-surface p-5 text-sm">
-          <p>Current: {usd.format(report.totals.currentMonthly)}/mo</p>
-          <p>Optimised: {usd.format(report.totals.optimisedMonthly)}/mo</p>
-          <p className="font-semibold">Annual savings: {usd.format(report.totals.annualSavings)}</p>
+      {result && (
+        <section aria-labelledby="results-heading" className="mt-14 scroll-mt-6">
+          <h2 id="results-heading" ref={resultsHeading} tabIndex={-1} className="mb-4 text-2xl font-semibold tracking-tight outline-none">
+            Your savings report
+          </h2>
+          <Suspense fallback={<p className="text-sm text-muted">Loading your report…</p>}>
+            <ReportView report={result.report} lines={result.lines} />
+          </Suspense>
         </section>
       )}
     </main>
