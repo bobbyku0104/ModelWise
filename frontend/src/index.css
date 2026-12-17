@@ -21,3 +21,26 @@
 body {
   @apply bg-canvas text-ink font-sans antialiased;
 }
+
+@layer components {
+  .input {
+    @apply h-10 w-full rounded-md border border-line bg-surface px-3 text-sm text-ink;
+    @apply placeholder:text-muted/70 focus:border-accent focus:outline-none focus:ring-2 focus:ring-accent/20;
+  }
+  .input[aria-invalid="true"] {
+    @apply border-danger focus:ring-danger/20;
+  }
+  .btn {
+    @apply inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium;
+    @apply focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/40 disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-accent text-white hover:bg-accent-strong;
+  }
+  .btn-secondary {
+    @apply border border-line bg-surface text-ink hover:bg-canvas;
+  }
+  .btn-ghost {
+    @apply text-muted hover:bg-canvas hover:text-ink;
+  }
+}
