@@ -20,3 +20,15 @@ export {
   type QualityTier,
   type TaskType,
 } from './qualityTiers'
+export { ASSUMPTIONS, type WorkloadLine } from './workload'
+export {
+  REQUIREMENT_LABELS,
+  TASK_LABELS,
+  analyzeLine,
+  analyzeWorkload,
+  type LeverSavings,
+  type LineResult,
+  type Plan,
+  type PlanOption,
+  type Report,
+} from './optimizer'
