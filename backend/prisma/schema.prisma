@@ -32,3 +32,10 @@ model Lead {
 
   @@index([email])
 }
+
+/// Running LLM spend per UTC day, used to enforce the hard daily cap.
+model LlmUsage {
+  day      String @id
+  spentUsd Float  @default(0)
+  calls    Int    @default(0)
+}
