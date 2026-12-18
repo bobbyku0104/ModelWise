@@ -56,10 +56,27 @@ type TextFieldProps = {
   guessed?: boolean
   placeholder?: string
   suffix?: string
-  inputMode?: 'numeric' | 'decimal' | 'text'
+  inputMode?: 'numeric' | 'decimal' | 'text' | 'email'
+  type?: 'text' | 'email'
+  autoComplete?: string
+  maxLength?: number
 }
 
-export function TextField({ id, label, value, onChange, hint, error, guessed, placeholder, suffix, inputMode = 'text' }: TextFieldProps) {
+export function TextField({
+  id,
+  label,
+  value,
+  onChange,
+  hint,
+  error,
+  guessed,
+  placeholder,
+  suffix,
+  inputMode = 'text',
+  type = 'text',
+  autoComplete = 'off',
+  maxLength,
+}: TextFieldProps) {
   return (
     <Field id={id} label={label} hint={hint} error={error} guessed={guessed}>
       {(describedBy) => (
@@ -69,8 +86,10 @@ export function TextField({ id, label, value, onChange, hint, error, guessed, pl
             className={`input ${suffix ? 'pr-8' : ''} ${guessed ? 'border-warn/50 bg-warn/5' : ''}`}
             value={value}
             placeholder={placeholder}
+            type={type}
             inputMode={inputMode}
-            autoComplete="off"
+            autoComplete={autoComplete}
+            maxLength={maxLength}
             aria-invalid={error ? true : undefined}
             aria-describedby={describedBy}
             onChange={(event) => onChange(event.target.value)}

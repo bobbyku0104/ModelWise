@@ -35,6 +35,7 @@ export function VerdictBanner({ report }: { report: Report }) {
         <a href="#save-report" className="btn btn-primary mt-4">
           Book a 20-minute call
         </a>
+        <p className="mt-2 text-xs text-muted">Leave your email below and tick the call box.</p>
       </section>
     )
   }
