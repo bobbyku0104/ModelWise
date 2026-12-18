@@ -40,3 +40,4 @@ export {
   type Report,
 } from './optimizer'
 export { HIGH_SAVINGS_MONTHLY, MEANINGFUL_SAVINGS_MONTHLY, verdict, type Verdict } from './verdict'
+export { SPEND_BANDS, SPEND_BAND_LABELS, leadSchema, type Lead, type LeadInput } from './lead'
