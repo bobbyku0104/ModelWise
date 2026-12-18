@@ -9,17 +9,19 @@ import { leadRoutes } from './leads/leadRoutes'
 import type { LeadStore } from './leads/leadStore'
 import { reportRoutes } from './reports/reportRoutes'
 import type { ReportStore } from './reports/reportStore'
+import { shareRoutes, type ShareDeps } from './share/shareRoutes'
 
 export type AppOptions = {
   reports: ReportStore
   leads: LeadStore
   mailer: Mailer | null
   intake: IntakeDeps
-  /** Public frontend URL, used for links in emails. */
+  /** Public frontend URL, used for links in emails and share pages. */
   appUrl: string
   allowedOrigins: string[]
+  share: Omit<ShareDeps, 'reports' | 'appUrl'>
   /** Requests allowed per IP per 10 minutes. */
-  limits?: { reports?: number; intake?: number; leads?: number }
+  limits?: { reports?: number; intake?: number; leads?: number; share?: number }
 }
 
 const TEN_MINUTES = 10 * 60 * 1000
@@ -34,11 +36,21 @@ function limiter(limit: number, message: string) {
   })
 }
 
-export function createApp({ reports, leads, mailer, intake, appUrl, allowedOrigins, limits = {} }: AppOptions) {
+export function createApp({ reports, leads, mailer, intake, appUrl, allowedOrigins, share: shareOptions, limits = {} }: AppOptions) {
   const app = express()
+  const share = { ...shareOptions, reports, appUrl }
 
   // Render and Vercel sit in front of us as one proxy hop; this makes req.ip the real client IP.
   app.set('trust proxy', 1)
+
+  // Share pages are the frontend app itself (served through Vercel), so the API's strict CSP would break them.
+  app.use(
+    ['/r', '/og'],
+    helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }),
+    limiter(limits.share ?? 120, 'Too many requests from this address. Try again in a few minutes.'),
+  )
+  app.use(shareRoutes(share))
+
   app.use(helmet())
   app.use(cors({ origin: allowedOrigins }))
   app.use(express.json({ limit: '50kb' }))

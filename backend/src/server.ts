@@ -8,6 +8,8 @@ import { INTAKE_MAX_OUTPUT_TOKENS, createOpenAIExtractor } from './intake/openai
 import { createPrismaSpendGuard } from './intake/spendGuard'
 import { createPrismaLeadStore } from './leads/leadStore'
 import { createPrismaReportStore } from './reports/prismaReportStore'
+import { renderOgImage } from './share/ogImage'
+import { cachedAppHtml } from './share/shareRoutes'
 
 const config = loadConfig()
 const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: config.databaseUrl }) })
@@ -23,6 +25,7 @@ const app = createApp({
     maxOutputTokens: INTAKE_MAX_OUTPUT_TOKENS,
   },
   appUrl: config.appUrl,
+  share: { loadAppHtml: cachedAppHtml(config.appUrl), renderImage: renderOgImage },
   allowedOrigins: config.allowedOrigins,
 })
 

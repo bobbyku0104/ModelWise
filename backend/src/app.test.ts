@@ -21,6 +21,8 @@ const line = {
   alreadyBatching: false,
 }
 
+const noShare = { loadAppHtml: async () => '', renderImage: async () => Buffer.from('') }
+
 function testApp(reportLimit?: number, mailer: Mailer | null = null) {
   const intake = { extractor: null, guard: createMemorySpendGuard(4), price: { input: 0.1, output: 0.5 }, maxOutputTokens: 1500 }
   return createApp({
@@ -29,6 +31,7 @@ function testApp(reportLimit?: number, mailer: Mailer | null = null) {
     mailer,
     intake,
     appUrl: 'https://modelwise.test',
+    share: noShare,
     allowedOrigins: ['http://localhost:5173'],
     limits: { reports: reportLimit },
   })
@@ -47,6 +50,7 @@ function setup(mailerResult = true) {
     },
     intake: { extractor: null, guard: createMemorySpendGuard(4), price: { input: 0.1, output: 0.5 }, maxOutputTokens: 1500 },
     appUrl: 'https://modelwise.test',
+    share: noShare,
     allowedOrigins: ['http://localhost:5173'],
   })
   return { app, leads, sent }
