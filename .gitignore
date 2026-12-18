@@ -5,6 +5,7 @@ coverage
 *.tsbuildinfo
 *.log
 *.local
+backend/src/generated
 
 .env
 .env.*

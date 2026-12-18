@@ -1,0 +1,34 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// A saved savings report. Public: holds workload and results, never contact details.
+model Report {
+  id             String   @id
+  lines          Json
+  result         Json
+  monthlySavings Float
+  createdAt      DateTime @default(now())
+  leads          Lead[]
+}
+
+/// Contact details captured after a user has seen their report. Never shown publicly.
+model Lead {
+  id               String   @id @default(cuid())
+  email            String
+  company          String?
+  role             String?
+  spendBand        String?
+  wantsCall        Boolean  @default(false)
+  wantsPriceAlerts Boolean  @default(false)
+  reportId         String
+  report           Report   @relation(fields: [reportId], references: [id], onDelete: Cascade)
+  createdAt        DateTime @default(now())
+
+  @@index([email])
+}

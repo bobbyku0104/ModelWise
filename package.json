@@ -4,11 +4,13 @@
   "type": "module",
   "workspaces": [
     "frontend",
+    "backend",
     "packages/*"
   ],
   "scripts": {
     "dev": "npm run dev -w frontend",
-    "build": "npm run build -w frontend",
+    "dev:api": "npm run dev -w backend",
+    "build": "npm run build -w frontend && npm run build -w backend",
     "lint": "eslint .",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
