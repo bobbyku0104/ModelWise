@@ -2,19 +2,32 @@ import cors from 'cors'
 import express, { type ErrorRequestHandler } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
+import { intakeRoutes } from './intake/intakeRoutes'
+import type { IntakeDeps } from './intake/intakeService'
 import { reportRoutes } from './reports/reportRoutes'
 import type { ReportStore } from './reports/reportStore'
 
 export type AppOptions = {
   reports: ReportStore
+  intake: IntakeDeps
   allowedOrigins: string[]
-  /** Report saves allowed per IP per 10 minutes. */
-  reportLimit?: number
+  /** Requests allowed per IP per 10 minutes. */
+  limits?: { reports?: number; intake?: number }
 }
 
 const TEN_MINUTES = 10 * 60 * 1000
 
-export function createApp({ reports, allowedOrigins, reportLimit = 30 }: AppOptions) {
+function limiter(limit: number, message: string) {
+  return rateLimit({
+    windowMs: TEN_MINUTES,
+    limit,
+    standardHeaders: 'draft-8',
+    legacyHeaders: false,
+    message: { ok: false, reason: 'rate-limited', error: message },
+  })
+}
+
+export function createApp({ reports, intake, allowedOrigins, limits = {} }: AppOptions) {
   const app = express()
 
   // Render and Vercel sit in front of us as one proxy hop; this makes req.ip the real client IP.
@@ -23,18 +36,17 @@ export function createApp({ reports, allowedOrigins, reportLimit = 30 }: AppOpti
   app.use(cors({ origin: allowedOrigins }))
   app.use(express.json({ limit: '50kb' }))
 
-  const reportLimiter = rateLimit({
-    windowMs: TEN_MINUTES,
-    limit: reportLimit,
-    standardHeaders: 'draft-8',
-    legacyHeaders: false,
-    message: { error: 'Too many reports from this address. Try again in a few minutes.' },
-  })
-
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true })
   })
-  app.use('/api/reports', reportRoutes(reports, reportLimiter))
+  app.use(
+    '/api/reports',
+    reportRoutes(reports, limiter(limits.reports ?? 30, 'Too many reports from this address. Try again in a few minutes.')),
+  )
+  app.use(
+    '/api/intake',
+    intakeRoutes(intake, limiter(limits.intake ?? 5, 'Too many descriptions from this address. Use the form, or try again in a few minutes.')),
+  )
 
   app.use((_req, res) => {
     res.status(404).json({ error: 'Not found' })

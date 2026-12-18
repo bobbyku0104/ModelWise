@@ -1,6 +1,7 @@
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
 import { createApp } from './app'
+import { createMemorySpendGuard } from './intake/spendGuard'
 import { createMemoryReportStore } from './reports/reportStore'
 
 const line = {
@@ -19,7 +20,8 @@ const line = {
 }
 
 function testApp(reportLimit?: number) {
-  return createApp({ reports: createMemoryReportStore(), allowedOrigins: ['http://localhost:5173'], reportLimit })
+  const intake = { extractor: null, guard: createMemorySpendGuard(4), price: { input: 0.1, output: 0.5 }, maxOutputTokens: 1500 }
+  return createApp({ reports: createMemoryReportStore(), intake, allowedOrigins: ['http://localhost:5173'], limits: { reports: reportLimit } })
 }
 
 describe('POST /api/reports', () => {
@@ -74,5 +76,18 @@ describe('GET /api/reports/:id', () => {
     const app = testApp()
     expect((await request(app).get('/api/reports/AAAAAAAAAAAA')).status).toBe(404)
     expect((await request(app).get('/api/reports/../../etc')).status).toBe(404)
+  })
+})
+
+describe('POST /api/intake', () => {
+  it('rejects descriptions over the length limit before calling the model', async () => {
+    const res = await request(testApp()).post('/api/intake').send({ description: 'x'.repeat(2001) })
+    expect(res.status).toBe(400)
+  })
+
+  it('returns a graceful fallback when the AI is switched off', async () => {
+    const res = await request(testApp()).post('/api/intake').send({ description: 'Support bot on GPT-4o, 40k chats a month' })
+    expect(res.status).toBe(200)
+    expect(res.body).toEqual({ ok: false, reason: 'disabled' })
   })
 })
