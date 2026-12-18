@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { exampleDrafts, newLineDraft, parseAmount, restoreDrafts, validateDrafts } from './draft'
+import { exampleDrafts, lineToDraft, newLineDraft, parseAmount, restoreDrafts, validateDrafts } from './draft'
 
 describe('parseAmount', () => {
   it('reads plain numbers, separators and k/m suffixes', () => {
@@ -47,5 +47,29 @@ describe('restoreDrafts', () => {
     expect(restoreDrafts(null)).toBeNull()
     expect(restoreDrafts({})).toBeNull()
     expect(restoreDrafts([])).toBeNull()
+  })
+})
+
+describe('lineToDraft', () => {
+  it('converts an AI-extracted line and maps inferred schema fields to form fields', () => {
+    const draft = lineToDraft(
+      {
+        id: 'x',
+        name: 'Support bot',
+        modelId: 'gpt-4o',
+        requestsPerMonth: 40_000,
+        inputTokens: 1500,
+        outputTokens: 300,
+        task: 'chat',
+        requirement: 'good-enough',
+        cachedPrefixShare: 0.6,
+        batchableShare: 0,
+        alreadyCaching: false,
+        alreadyBatching: false,
+      },
+      ['inputTokens', 'cachedPrefixShare'],
+    )
+    expect(draft).toMatchObject({ requestsPerMonth: '40000', prefixPercent: '60', inferred: ['inputTokens', 'prefixPercent'] })
+    expect(draft).not.toHaveProperty('cachedPrefixShare')
   })
 })

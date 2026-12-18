@@ -19,9 +19,11 @@ export type LineDraft = {
   batchPercent: string
   alreadyCaching: boolean
   alreadyBatching: boolean
+  /** Fields the AI intake estimated rather than read from the description. */
+  inferred?: DraftField[]
 }
 
-export type DraftField = keyof LineDraft
+export type DraftField = Exclude<keyof LineDraft, 'inferred'>
 export type LineErrors = Partial<Record<DraftField, string>>
 
 export type DraftResult =
@@ -107,14 +109,24 @@ export function draftToLine(draft: LineDraft): unknown {
   }
 }
 
-export function lineToDraft(line: WorkloadLine): LineDraft {
+export function lineToDraft(line: WorkloadLine, inferredFields: string[] = []): LineDraft {
+  const inferred = inferredFields.map(
+    (field) => SCHEMA_TO_DRAFT_FIELD[field as keyof WorkloadLine] ?? (field as DraftField),
+  )
   return {
-    ...line,
+    id: line.id,
+    name: line.name,
+    modelId: line.modelId,
     requestsPerMonth: String(line.requestsPerMonth),
     inputTokens: String(line.inputTokens),
     outputTokens: String(line.outputTokens),
+    task: line.task,
+    requirement: line.requirement,
     prefixPercent: String(Math.round(line.cachedPrefixShare * 100)),
     batchPercent: String(Math.round(line.batchableShare * 100)),
+    alreadyCaching: line.alreadyCaching,
+    alreadyBatching: line.alreadyBatching,
+    inferred,
   }
 }
 

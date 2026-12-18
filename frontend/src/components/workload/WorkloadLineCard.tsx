@@ -8,8 +8,8 @@ import {
   type QualityRequirement,
   type TaskType,
 } from '@modelwise/engine'
-import { Field, TextField } from '../form/Field'
-import type { LineDraft, LineErrors } from '../../lib/draft'
+import { Field, GuessBadge, TextField } from '../form/Field'
+import type { DraftField, LineDraft, LineErrors } from '../../lib/draft'
 
 type Props = {
   draft: LineDraft
@@ -30,6 +30,7 @@ const capitalise = (text: string) => text.charAt(0).toUpperCase() + text.slice(1
 
 export function WorkloadLineCard({ draft, position, errors = {}, canRemove, onChange, onRemove }: Props) {
   const id = (field: string) => `line-${draft.id}-${field}`
+  const guessed = (field: DraftField) => draft.inferred?.includes(field) ?? false
 
   return (
     <section aria-labelledby={id('title')} className="rounded-lg border border-line bg-surface p-4 sm:p-5">
@@ -54,7 +55,7 @@ export function WorkloadLineCard({ draft, position, errors = {}, canRemove, onCh
           onChange={(name) => onChange({ name })}
         />
 
-        <Field id={id('model')} label="Current model" error={errors.modelId}>
+        <Field id={id('model')} label="Current model" error={errors.modelId} guessed={guessed('modelId')}>
           {(describedBy) => (
             <select
               id={id('model')}
@@ -77,7 +78,7 @@ export function WorkloadLineCard({ draft, position, errors = {}, canRemove, onCh
           )}
         </Field>
 
-        <Field id={id('task')} label="Task type">
+        <Field id={id('task')} label="Task type" guessed={guessed('task')}>
           {() => (
             <select
               id={id('task')}
@@ -99,6 +100,7 @@ export function WorkloadLineCard({ draft, position, errors = {}, canRemove, onCh
           label="Requests per month"
           value={draft.requestsPerMonth}
           error={errors.requestsPerMonth}
+          guessed={guessed('requestsPerMonth')}
           placeholder="40k"
           inputMode="decimal"
           onChange={(requestsPerMonth) => onChange({ requestsPerMonth })}
@@ -109,6 +111,7 @@ export function WorkloadLineCard({ draft, position, errors = {}, canRemove, onCh
           label="Avg input tokens"
           value={draft.inputTokens}
           error={errors.inputTokens}
+          guessed={guessed('inputTokens')}
           hint="Prompt plus context. 1 token ≈ ¾ of a word."
           placeholder="2,000"
           inputMode="decimal"
@@ -120,6 +123,7 @@ export function WorkloadLineCard({ draft, position, errors = {}, canRemove, onCh
           label="Avg output tokens"
           value={draft.outputTokens}
           error={errors.outputTokens}
+          guessed={guessed('outputTokens')}
           hint="Length of each response."
           placeholder="300"
           inputMode="decimal"
@@ -131,6 +135,7 @@ export function WorkloadLineCard({ draft, position, errors = {}, canRemove, onCh
           label="Repeated prefix"
           value={draft.prefixPercent}
           error={errors.prefixPercent}
+          guessed={guessed('prefixPercent')}
           hint="Share of input that's the same every time (system prompt, docs)."
           suffix="%"
           inputMode="decimal"
@@ -142,6 +147,7 @@ export function WorkloadLineCard({ draft, position, errors = {}, canRemove, onCh
           label="Can wait 24 hours"
           value={draft.batchPercent}
           error={errors.batchPercent}
+          guessed={guessed('batchPercent')}
           hint="Share of requests that aren't time-sensitive (nightly jobs, evals)."
           suffix="%"
           inputMode="decimal"
@@ -150,7 +156,10 @@ export function WorkloadLineCard({ draft, position, errors = {}, canRemove, onCh
       </div>
 
       <fieldset className="mt-5">
-        <legend className="mb-2 text-sm font-medium">Quality requirement</legend>
+        <legend className="mb-2 flex items-center gap-2 text-sm font-medium">
+          Quality requirement
+          {guessed('requirement') && <GuessBadge />}
+        </legend>
         <div className="grid gap-2 sm:grid-cols-3">
           {QUALITY_REQUIREMENTS.map((requirement) => (
             <label
