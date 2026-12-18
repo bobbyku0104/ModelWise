@@ -1,7 +1,8 @@
 import { ASSUMPTIONS, MEANINGFUL_SAVINGS_MONTHLY, verdict, type Report } from '@modelwise/engine'
 import { formatUsd } from '../../lib/format'
 
-export function VerdictBanner({ report }: { report: Report }) {
+/** On a shared page there is no save form, so calls to action that point at it are left out. */
+export function VerdictBanner({ report, shared = false }: { report: Report; shared?: boolean }) {
   const result = verdict(report)
   const { totals } = report
   const meterlinePercent = ASSUMPTIONS.meterlineDiscount * 100
@@ -14,9 +15,11 @@ export function VerdictBanner({ report }: { report: Report }) {
           We couldn't find more than {formatUsd(MEANINGFUL_SAVINGS_MONTHLY)}/month to save, and we won't invent savings
           that aren't there. Prices drop often, so we can tell you when a cheaper option appears for your stack.
         </p>
-        <a href="#save-report" className="btn btn-secondary mt-4">
-          Tell me when prices drop
-        </a>
+        {!shared && (
+          <a href="#save-report" className="btn btn-secondary mt-4">
+            Tell me when prices drop
+          </a>
+        )}
       </section>
     )
   }
@@ -32,10 +35,14 @@ export function VerdictBanner({ report }: { report: Report }) {
           our routing gateway sends each request to the cheapest model that can handle it, so you don't have to build
           the changes above yourself.
         </p>
-        <a href="#save-report" className="btn btn-primary mt-4">
-          Book a 20-minute call
-        </a>
-        <p className="mt-2 text-xs text-muted">Leave your email below and tick the call box.</p>
+        {!shared && (
+          <>
+            <a href="#save-report" className="btn btn-primary mt-4">
+              Book a 20-minute call
+            </a>
+            <p className="mt-2 text-xs text-muted">Leave your email below and tick the call box.</p>
+          </>
+        )}
       </section>
     )
   }
@@ -44,7 +51,8 @@ export function VerdictBanner({ report }: { report: Report }) {
     <section className="rounded-lg border border-line bg-surface p-5">
       <h2 className="font-semibold">You could save {formatUsd(totals.monthlySavings)} every month.</h2>
       <p className="mt-1 text-sm text-muted">
-        The changes below are ordered by impact. Save the report to keep the numbers and share them with your team.
+        The changes below are ordered by impact.
+        {!shared && ' Save the report to keep the numbers and share them with your team.'}
       </p>
     </section>
   )

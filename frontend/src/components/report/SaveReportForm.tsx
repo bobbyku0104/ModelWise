@@ -29,6 +29,35 @@ const COPY: Record<Verdict, { title: string; body: string; button: string }> = {
   },
 }
 
+function ShareLink({ id }: { id: string }) {
+  const url = `${window.location.origin}/r/${id}`
+  const [copied, setCopied] = useState(false)
+
+  async function copy() {
+    try {
+      await navigator.clipboard.writeText(url)
+      setCopied(true)
+    } catch {
+      setCopied(false)
+    }
+  }
+
+  return (
+    <div className="mt-4 rounded-md bg-canvas p-3 text-sm">
+      <p className="font-medium">Share link</p>
+      <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
+        <a className="break-all text-accent underline underline-offset-2" href={url}>
+          {url}
+        </a>
+        <button type="button" className="btn btn-ghost h-8 px-2" onClick={copy}>
+          {copied ? 'Copied' : 'Copy link'}
+        </button>
+      </div>
+      <p className="mt-1 text-xs text-muted">The shared page shows the numbers only, never your email or company.</p>
+    </div>
+  )
+}
+
 export function SaveReportForm({ saved, verdict, onRetrySave }: Props) {
   const [email, setEmail] = useState('')
   const [company, setCompany] = useState('')
@@ -73,6 +102,8 @@ export function SaveReportForm({ saved, verdict, onRetrySave }: Props) {
         {copy.title}
       </h2>
       <p className="mt-1 text-sm text-muted">{copy.body}</p>
+
+      {saved.status === 'saved' && <ShareLink id={saved.id} />}
 
       {done ? (
         <p role="status" className="mt-4 text-sm font-medium text-accent-strong">

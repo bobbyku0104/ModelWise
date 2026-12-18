@@ -11,9 +11,11 @@ type Props = {
   lines: WorkloadLine[]
   /** Slot for the lead-capture form, rendered after the breakdown. */
   children?: ReactNode
+  /** Public share page: hides calls to action that point at the save form. */
+  shared?: boolean
 }
 
-export default function ReportView({ report, lines, children }: Props) {
+export default function ReportView({ report, lines, children, shared = false }: Props) {
   const linesById = new Map(lines.map((line) => [line.id, line]))
   const hasSavings = report.totals.monthlySavings > 0
   const byImpact = [...report.lines].sort(
@@ -23,7 +25,7 @@ export default function ReportView({ report, lines, children }: Props) {
   return (
     <div className="flex flex-col gap-6">
       <HeadlineStats totals={report.totals} />
-      <VerdictBanner report={report} />
+      <VerdictBanner report={report} shared={shared} />
       {hasSavings && <LeverChart levers={report.totals.levers} />}
 
       <section className="flex flex-col gap-4">

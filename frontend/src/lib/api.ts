@@ -1,4 +1,4 @@
-import type { LeadInput, WorkloadLine } from '@modelwise/engine'
+import type { LeadInput, Report, WorkloadLine } from '@modelwise/engine'
 
 const API_URL = import.meta.env.VITE_API_URL ?? 'http://localhost:4000'
 
@@ -54,4 +54,17 @@ export async function saveLead(lead: LeadInput): Promise<LeadResult> {
   if (!result) return { ok: false, error: "We couldn't reach the server. Please try again in a moment." }
   if (result.status === 201) return { ok: true, emailSent: result.data.emailSent === true }
   return { ok: false, error: typeof result.data.error === 'string' ? result.data.error : 'Something went wrong. Please try again.' }
+}
+
+export type SharedReport = { id: string; createdAt: string; lines: WorkloadLine[]; report: Report }
+
+/** Loads a saved report for the public share page. Returns 'not-found' or null on other failures. */
+export async function getReport(id: string): Promise<SharedReport | 'not-found' | null> {
+  try {
+    const res = await fetch(`${API_URL}/api/reports/${encodeURIComponent(id)}`, { signal: AbortSignal.timeout(45_000) })
+    if (res.status === 404) return 'not-found'
+    return res.ok ? ((await res.json()) as SharedReport) : null
+  } catch {
+    return null
+  }
 }
