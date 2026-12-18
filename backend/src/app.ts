@@ -3,16 +3,23 @@ import express, { type ErrorRequestHandler } from 'express'
 import { rateLimit } from 'express-rate-limit'
 import helmet from 'helmet'
 import { intakeRoutes } from './intake/intakeRoutes'
+import type { Mailer } from './email/mailer'
 import type { IntakeDeps } from './intake/intakeService'
+import { leadRoutes } from './leads/leadRoutes'
+import type { LeadStore } from './leads/leadStore'
 import { reportRoutes } from './reports/reportRoutes'
 import type { ReportStore } from './reports/reportStore'
 
 export type AppOptions = {
   reports: ReportStore
+  leads: LeadStore
+  mailer: Mailer | null
   intake: IntakeDeps
+  /** Public frontend URL, used for links in emails. */
+  appUrl: string
   allowedOrigins: string[]
   /** Requests allowed per IP per 10 minutes. */
-  limits?: { reports?: number; intake?: number }
+  limits?: { reports?: number; intake?: number; leads?: number }
 }
 
 const TEN_MINUTES = 10 * 60 * 1000
@@ -27,7 +34,7 @@ function limiter(limit: number, message: string) {
   })
 }
 
-export function createApp({ reports, intake, allowedOrigins, limits = {} }: AppOptions) {
+export function createApp({ reports, leads, mailer, intake, appUrl, allowedOrigins, limits = {} }: AppOptions) {
   const app = express()
 
   // Render and Vercel sit in front of us as one proxy hop; this makes req.ip the real client IP.
@@ -46,6 +53,10 @@ export function createApp({ reports, intake, allowedOrigins, limits = {} }: AppO
   app.use(
     '/api/intake',
     intakeRoutes(intake, limiter(limits.intake ?? 5, 'Too many descriptions from this address. Use the form, or try again in a few minutes.')),
+  )
+  app.use(
+    '/api/leads',
+    leadRoutes({ leads, reports, mailer, appUrl }, limiter(limits.leads ?? 5, 'Too many requests from this address. Try again in a few minutes.')),
   )
 
   app.use((_req, res) => {

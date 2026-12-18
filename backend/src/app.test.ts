@@ -1,7 +1,9 @@
 import request from 'supertest'
 import { describe, expect, it } from 'vitest'
 import { createApp } from './app'
+import type { EmailMessage, Mailer } from './email/mailer'
 import { createMemorySpendGuard } from './intake/spendGuard'
+import { createMemoryLeadStore } from './leads/leadStore'
 import { createMemoryReportStore } from './reports/reportStore'
 
 const line = {
@@ -19,9 +21,40 @@ const line = {
   alreadyBatching: false,
 }
 
-function testApp(reportLimit?: number) {
+function testApp(reportLimit?: number, mailer: Mailer | null = null) {
   const intake = { extractor: null, guard: createMemorySpendGuard(4), price: { input: 0.1, output: 0.5 }, maxOutputTokens: 1500 }
-  return createApp({ reports: createMemoryReportStore(), intake, allowedOrigins: ['http://localhost:5173'], limits: { reports: reportLimit } })
+  return createApp({
+    reports: createMemoryReportStore(),
+    leads: createMemoryLeadStore(),
+    mailer,
+    intake,
+    appUrl: 'https://modelwise.test',
+    allowedOrigins: ['http://localhost:5173'],
+    limits: { reports: reportLimit },
+  })
+}
+
+function setup(mailerResult = true) {
+  const sent: EmailMessage[] = []
+  const leads = createMemoryLeadStore()
+  const reports = createMemoryReportStore()
+  const app = createApp({
+    reports,
+    leads,
+    mailer: async (message) => {
+      sent.push(message)
+      return mailerResult
+    },
+    intake: { extractor: null, guard: createMemorySpendGuard(4), price: { input: 0.1, output: 0.5 }, maxOutputTokens: 1500 },
+    appUrl: 'https://modelwise.test',
+    allowedOrigins: ['http://localhost:5173'],
+  })
+  return { app, leads, sent }
+}
+
+async function savedReportId(app: ReturnType<typeof createApp>) {
+  const res = await request(app).post('/api/reports').send({ lines: [line] })
+  return res.body.id as string
 }
 
 describe('POST /api/reports', () => {
@@ -89,5 +122,52 @@ describe('POST /api/intake', () => {
     const res = await request(testApp()).post('/api/intake').send({ description: 'Support bot on GPT-4o, 40k chats a month' })
     expect(res.status).toBe(200)
     expect(res.body).toEqual({ ok: false, reason: 'disabled' })
+  })
+})
+
+describe('POST /api/leads', () => {
+  it('saves the lead and emails a link to the report', async () => {
+    const { app, leads, sent } = setup()
+    const reportId = await savedReportId(app)
+    const res = await request(app)
+      .post('/api/leads')
+      .send({ reportId, email: 'dev@example.com', company: 'Acme', wantsCall: true })
+
+    expect(res.status).toBe(201)
+    expect(res.body).toEqual({ ok: true, emailSent: true })
+    expect(leads.all[0]).toMatchObject({ email: 'dev@example.com', company: 'Acme', wantsCall: true })
+    expect(sent[0]?.to).toBe('dev@example.com')
+    expect(sent[0]?.text).toContain(`https://modelwise.test/r/${reportId}`)
+  })
+
+  it('keeps the lead when the email provider fails', async () => {
+    const { app, leads } = setup(false)
+    const reportId = await savedReportId(app)
+    const res = await request(app).post('/api/leads').send({ reportId, email: 'dev@example.com' })
+    expect(res.body).toEqual({ ok: true, emailSent: false })
+    expect(leads.all).toHaveLength(1)
+  })
+
+  it('silently drops submissions that fill the honeypot field', async () => {
+    const { app, leads, sent } = setup()
+    const reportId = await savedReportId(app)
+    const res = await request(app).post('/api/leads').send({ reportId, email: 'bot@example.com', website: 'spam.example' })
+    expect(res.status).toBe(201)
+    expect(leads.all).toHaveLength(0)
+    expect(sent).toHaveLength(0)
+  })
+
+  it('rejects an invalid email and an unknown report', async () => {
+    const { app } = setup()
+    expect((await request(app).post('/api/leads').send({ reportId: 'AAAAAAAAAAAA', email: 'nope' })).status).toBe(400)
+    expect((await request(app).post('/api/leads').send({ reportId: 'AAAAAAAAAAAA', email: 'dev@example.com' })).status).toBe(404)
+  })
+
+  it('never puts contact details in the public report', async () => {
+    const { app } = setup()
+    const reportId = await savedReportId(app)
+    await request(app).post('/api/leads').send({ reportId, email: 'dev@example.com', company: 'Acme Corp' })
+    const publicReport = await request(app).get(`/api/reports/${reportId}`)
+    expect(JSON.stringify(publicReport.body)).not.toMatch(/dev@example\.com|Acme Corp/)
   })
 })

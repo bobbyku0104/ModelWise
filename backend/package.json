@@ -23,6 +23,7 @@
     "helmet": "^9.0.0",
     "openai": "^7.77.0",
     "pg": "^8.23.1",
+    "resend": "^6.48.0",
     "zod": "^4.6.7"
   },
   "devDependencies": {
