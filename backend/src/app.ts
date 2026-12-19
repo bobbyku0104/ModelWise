@@ -47,7 +47,8 @@ export function createApp({ reports, leads, mailer, intake, appUrl, allowedOrigi
   app.use(
     ['/r', '/og'],
     helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }),
-    limiter(limits.share ?? 120, 'Too many requests from this address. Try again in a few minutes.'),
+    // Generous: these requests arrive through Vercel's proxy, so many visitors can share one IP.
+    limiter(limits.share ?? 600,'Too many requests from this address. Try again in a few minutes.'),
   )
   app.use(shareRoutes(share))
 

@@ -43,7 +43,8 @@ export function loadConfig(): Config {
   return {
     databaseUrl: env.DATABASE_URL,
     port: env.PORT,
-    allowedOrigins: env.FRONTEND_ORIGIN.split(',').map((origin) => origin.trim()),
+    // Browsers send the origin without a trailing slash, so strip one pasted from a dashboard.
+    allowedOrigins: env.FRONTEND_ORIGIN.split(',').map((origin) => origin.trim().replace(/\/$/, '')),
     openaiApiKey: env.OPENAI_API_KEY?.trim() || null,
     intakeModel: env.OPENAI_INTAKE_MODEL,
     dailyCapUsd: env.LLM_DAILY_CAP_USD,

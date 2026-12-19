@@ -23,8 +23,12 @@ export function cachedAppHtml(appUrl: string, ttlMs = 5 * 60_000): () => Promise
   }
 }
 
+const IMAGE_CACHE_SIZE = 200
+
 export function shareRoutes({ reports, appUrl, loadAppHtml, renderImage }: ShareDeps): Router {
   const router = Router()
+  // Rendering costs ~100ms of CPU; a saved report's image never changes, so keep recent ones.
+  const images = new Map<string, Buffer>()
 
   async function findReport(id: string) {
     return REPORT_ID_PATTERN.test(id) ? reports.findById(id) : null
@@ -53,12 +57,17 @@ export function shareRoutes({ reports, appUrl, loadAppHtml, renderImage }: Share
 
   router.get('/og/:file', async (req, res) => {
     const id = req.params.file.replace(/\.png$/, '')
-    const stored = req.params.file.endsWith('.png') ? await findReport(id) : null
-    if (!stored) {
-      res.status(404).end()
-      return
+    let png = images.get(id)
+    if (!png) {
+      const stored = req.params.file.endsWith('.png') ? await findReport(id) : null
+      if (!stored) {
+        res.status(404).end()
+        return
+      }
+      png = await renderImage(stored.report.totals)
+      if (images.size >= IMAGE_CACHE_SIZE) images.delete(images.keys().next().value!)
+      images.set(id, png)
     }
-    const png = await renderImage(stored.report.totals)
     // A saved report never changes, so its image can be cached for a long time.
     res.type('png').set('Cache-Control', 'public, max-age=86400, immutable').send(png)
   })
