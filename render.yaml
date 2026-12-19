@@ -1,0 +1,28 @@
+# Render Blueprint for the API. Secrets marked `sync: false` are entered in the Render dashboard.
+services:
+  - type: web
+    name: modelwise-api
+    runtime: docker
+    plan: free
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      # The Vercel URL, e.g. https://modelwise.vercel.app (comma-separate several)
+      - key: FRONTEND_ORIGIN
+        sync: false
+      - key: PUBLIC_APP_URL
+        sync: false
+      - key: OPENAI_API_KEY
+        sync: false
+      - key: OPENAI_INTAKE_MODEL
+        value: gpt-6-luna
+      - key: LLM_DAILY_CAP_USD
+        value: "4"
+      - key: RESEND_API_KEY
+        sync: false
+      - key: EMAIL_FROM
+        value: ModelWise <onboarding@resend.dev>
