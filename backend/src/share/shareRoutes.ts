@@ -11,8 +11,11 @@ export type ShareDeps = {
   renderImage: (totals: Parameters<typeof reportMeta>[0]) => Promise<Buffer>
 }
 
-/** Caches the app's index.html for a few minutes so each share view doesn't refetch it. */
-export function cachedAppHtml(appUrl: string, ttlMs = 5 * 60_000): () => Promise<string> {
+/**
+ * Caches the app's index.html briefly so each share view doesn't refetch it. Kept short because
+ * the cached copy names the hashed JS/CSS files, and after a frontend redeploy the old ones are gone.
+ */
+export function cachedAppHtml(appUrl: string, ttlMs = 30_000): () => Promise<string> {
   let cache: { html: string; at: number } | null = null
   return async () => {
     if (cache && Date.now() - cache.at < ttlMs) return cache.html
@@ -42,7 +45,7 @@ export function shareRoutes({ reports, appUrl, loadAppHtml, renderImage }: Share
       console.error('Could not load app HTML for share page:', error)
       html = fallbackPage(meta, appUrl)
     }
-    res.status(status).type('html').set('Cache-Control', 'public, max-age=300').send(html)
+    res.status(status).type('html').set('Cache-Control', 'no-cache').send(html)
   }
 
   router.get('/r/:id', async (req, res) => {
