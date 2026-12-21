@@ -18,6 +18,7 @@ export function createOpenAIExtractor(apiKey: string, model: string): Extractor 
     const response = await client.responses.parse({
       model,
       max_output_tokens: INTAKE_MAX_OUTPUT_TOKENS,
+      store: false,
       input: [
         { role: 'system', content: SYSTEM_PROMPT },
         { role: 'user', content: description },
