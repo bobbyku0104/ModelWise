@@ -4,7 +4,7 @@ import { SaveReportForm, type SavedReport } from '../components/report/SaveRepor
 import { WorkloadForm } from '../components/workload/WorkloadForm'
 import { saveReport } from '../lib/api'
 
-// Recharts is heavy, so the results view is only downloaded once there are results to show.
+// The results view is only downloaded once there are results to show.
 const ReportView = lazy(() => import('../components/report/ReportView'))
 
 const today = () => new Date().toISOString().slice(0, 10)

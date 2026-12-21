@@ -74,7 +74,7 @@ The packages in the repo map onto this directly:
 - **Postgres (Neon) with Prisma.** Reports, leads and the spend cap all need a real database; the spend cap specifically needs an atomic conditional update, which Postgres does in one statement. Prisma gives typed queries and migrations that run on every deploy.
 - **OpenAI `gpt-6-luna` with Structured Outputs.** Extraction from a paragraph is an easy task, so the cheapest current model is enough (it is rated adequate for extraction in [MODEL_TIERS.md](MODEL_TIERS.md)), and Structured Outputs constrains the reply to our schema before we validate it again.
 - **Resend** for email: a small SDK, a free tier of 100 emails a day, and idempotency keys so a double-click can't send two emails.
-- **Tailwind** for styling with a small set of design tokens; **Recharts** for the one chart, lazy-loaded.
+- **Tailwind** for styling with a small set of design tokens; the lever chart is plain HTML bars. It started as Recharts, but Lighthouse on mobile showed Recharts cost about 1.1 s of blocking time and 30 performance points on the shared report page, for four bars.
 
 ## Keeping LLM cost and latency bounded
 

@@ -1,5 +1,4 @@
 import type { LeverSavings } from '@modelwise/engine'
-import { Bar, BarChart, LabelList, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { formatUsd } from '../../lib/format'
 
 const LEVERS: { key: keyof Omit<LeverSavings, 'meterline'>; label: string }[] = [
@@ -9,69 +8,34 @@ const LEVERS: { key: keyof Omit<LeverSavings, 'meterline'>; label: string }[] = 
   { key: 'batch', label: 'Batch pricing' },
 ]
 
+// Four bars don't need a charting library: plain HTML keeps the report fast on phones
+// and readable by screen readers without a separate table.
 export function LeverChart({ levers }: { levers: LeverSavings }) {
   const data = LEVERS.map(({ key, label }) => ({ label, value: levers[key] }))
+  const max = Math.max(...data.map((d) => d.value), 1)
 
   return (
     <figure className="rounded-lg border border-line bg-surface p-5">
-      <figcaption className="mb-3">
+      <figcaption className="mb-4">
         <h2 className="font-semibold">Where the savings come from</h2>
         <p className="text-sm text-muted">Monthly savings per lever, applied in this order.</p>
       </figcaption>
 
-      <div className="h-48" aria-hidden="true">
-        <ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{ width: 600, height: 192 }}>
-          <BarChart data={data} layout="vertical" margin={{ top: 0, right: 64, bottom: 0, left: 0 }} barCategoryGap={10}>
-            <XAxis type="number" hide domain={[0, 'dataMax']} />
-            <YAxis
-              type="category"
-              dataKey="label"
-              width={120}
-              tickLine={false}
-              axisLine={false}
-              tick={{ fill: 'var(--color-ink)', fontSize: 13 }}
-            />
-            <Tooltip
-              cursor={{ fill: 'var(--color-canvas)' }}
-              formatter={(value) => [`${formatUsd(Number(value))}/mo`, 'Saves']}
-              contentStyle={{ borderRadius: 6, borderColor: 'var(--color-line)', fontSize: 13 }}
-            />
-            <Bar
-              dataKey="value"
-              fill="var(--color-chart)"
-              radius={[0, 4, 4, 0]}
-              maxBarSize={22}
-              minPointSize={2}
-              isAnimationActive={false}
-            >
-              <LabelList
-                dataKey="value"
-                position="right"
-                formatter={(value) => formatUsd(Number(value))}
-                style={{ fill: 'var(--color-ink)', fontSize: 13 }}
+      <ol className="flex flex-col gap-3">
+        {data.map(({ label, value }) => (
+          <li key={label} className="grid grid-cols-[7.5rem_1fr] items-center gap-3 text-sm">
+            <span>{label}</span>
+            <span className="flex items-center gap-2">
+              <span
+                aria-hidden="true"
+                className="h-5 rounded-r bg-chart"
+                style={{ width: `calc((100% - 5.5rem) * ${value / max})`, minWidth: 2 }}
               />
-            </Bar>
-          </BarChart>
-        </ResponsiveContainer>
-      </div>
-
-      <table className="sr-only">
-        <caption>Monthly savings per lever</caption>
-        <thead>
-          <tr>
-            <th scope="col">Lever</th>
-            <th scope="col">Monthly savings</th>
-          </tr>
-        </thead>
-        <tbody>
-          {data.map((row) => (
-            <tr key={row.label}>
-              <th scope="row">{row.label}</th>
-              <td>{formatUsd(row.value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+              <span className="whitespace-nowrap tabular-nums">{formatUsd(value)}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
     </figure>
   )
 }
