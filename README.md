@@ -2,12 +2,22 @@
 
 ModelWise tells an engineer or founder what their LLM API bill should cost. Describe your workload in a form or in plain English, and it shows what you spend today, which cheaper models meet your quality bar for each task, which pricing levers (prompt caching, batch, routing) you are missing, and how much that saves per month and per year. It is free, needs no login, and every price and quality rating traces to a public source.
 
-**Live app:** _TODO: deployed URL_
+**Live app:** https://model-wise.vercel.app · example shared report: https://model-wise.vercel.app/r/zN0N1hiouxpZ
 **Demo video:** _TODO: link_
+
+The API runs on Render's free plan, which sleeps when idle: the first request after a quiet spell can take about a minute.
 
 ## Screenshots
 
-_TODO: add after deployment (results page on desktop, the same on mobile, plain-English intake with "AI guess" badges, and a shared report's link preview)._
+Taken from the live app.
+
+| Results: headline numbers, verdict and lever chart | Per-line recommendation with the top three options |
+|---|---|
+| ![Results page on desktop](docs/screenshots/2-results-desktop.png) | ![Line-by-line breakdown](docs/screenshots/3-line-breakdown.png) |
+
+| Workload form | Shared report on a phone | Generated link-preview image |
+|---|---|---|
+| ![Workload form with the example loaded](docs/screenshots/1-workload-form.png) | ![Shared report on mobile](docs/screenshots/4-shared-report-mobile.png) | ![Open Graph image for a shared report](docs/screenshots/5-link-preview.png) |
 
 ## What it does
 
@@ -41,7 +51,7 @@ Checks, as CI runs them:
 npm run lint && npm run typecheck && npm test && npm run build
 ```
 
-See [TESTS.md](TESTS.md) for what the 82 tests cover.
+See [TESTS.md](TESTS.md) for what the 83 tests cover.
 
 ### Environment variables
 
