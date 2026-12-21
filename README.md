@@ -71,7 +71,8 @@ No secret is ever sent to the browser: the frontend only knows the API's URL.
 
 - **Database:** create a Neon project and copy its direct connection string.
 - **API:** on Render, New → Blueprint → this repo. [render.yaml](render.yaml) builds [backend/Dockerfile](backend/Dockerfile), which applies migrations on start. Fill in the variables above.
-- **Frontend:** on Vercel, import the repo with root directory `frontend` and set `VITE_API_URL` to the Render URL. Vercel forwards `/r/*` and `/og/*` to the API so share links keep the app's domain.
+- **Frontend:** on Vercel, import the repo with root directory `frontend` and set `VITE_API_URL` to the Render URL. [frontend/vercel.json](frontend/vercel.json) installs from the repo root (the engine is a workspace package) and forwards `/r/*` and `/og/*` to the API, so share links keep the app's domain. It assumes Render's default URL, `https://modelwise-api.onrender.com`; change both rewrites if your service URL differs.
+- **Last step:** set `FRONTEND_ORIGIN` and `PUBLIC_APP_URL` on Render to the Vercel URL.
 
 ## Decisions
 
