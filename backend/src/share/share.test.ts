@@ -55,6 +55,14 @@ describe('share page', () => {
     expect(res.text).not.toMatch(/dev@example\.com|Acme Corp/)
   })
 
+  it('sends no isolation headers that would split it from the rest of the app', async () => {
+    const res = await request(setup()).get('/r/AAAAAAAAAAAA')
+
+    expect(res.headers['cross-origin-opener-policy']).toBeUndefined()
+    expect(res.headers['origin-agent-cluster']).toBeUndefined()
+    expect(res.headers['content-security-policy']).toBeUndefined()
+  })
+
   it('returns 404 with generic tags for an unknown report', async () => {
     const res = await request(setup()).get('/r/AAAAAAAAAAAA')
     expect(res.status).toBe(404)

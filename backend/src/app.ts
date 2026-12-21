@@ -43,10 +43,17 @@ export function createApp({ reports, leads, mailer, intake, appUrl, allowedOrigi
   // Render and Vercel sit in front of us as one proxy hop; this makes req.ip the real client IP.
   app.set('trust proxy', 1)
 
-  // Share pages are the frontend app itself (served through Vercel), so the API's strict CSP would break them.
+  // Share pages are the frontend app itself (served through Vercel), so they get the same headers as the
+  // rest of the app: no strict CSP, and no opener/agent-cluster isolation, which would make the browser
+  // switch processes when navigating from the home page (and breaks Lighthouse with NO_NAVSTART).
   app.use(
     ['/r', '/og'],
-    helmet({ contentSecurityPolicy: false, crossOriginResourcePolicy: { policy: 'cross-origin' } }),
+    helmet({
+      contentSecurityPolicy: false,
+      crossOriginOpenerPolicy: false,
+      originAgentCluster: false,
+      crossOriginResourcePolicy: { policy: 'cross-origin' },
+    }),
     // Generous: these requests arrive through Vercel's proxy, so many visitors can share one IP.
     limiter(limits.share ?? 600,'Too many requests from this address. Try again in a few minutes.'),
   )

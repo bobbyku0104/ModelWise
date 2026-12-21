@@ -1,6 +1,6 @@
 # Tests
 
-82 automated tests in 13 files, all run with [Vitest](https://vitest.dev). CI runs them on every push to `main` ([.github/workflows/ci.yml](.github/workflows/ci.yml)), after lint and type-check.
+83 automated tests in 13 files, all run with [Vitest](https://vitest.dev). CI runs them on every push to `main` ([.github/workflows/ci.yml](.github/workflows/ci.yml)), after lint and type-check.
 
 ## How to run
 
@@ -88,7 +88,7 @@ The model's reply is never trusted. These tests feed the intake service fake mod
 
 The Postgres version of the spend guard uses a single atomic SQL statement. It was checked by hand against the local database (20 concurrent reservations with room for 2 got exactly 2), not in CI, because CI has no database.
 
-## API — `backend/src` (19 tests)
+## API — `backend/src` (20 tests)
 
 ### `app.test.ts` (14)
 HTTP tests with supertest against the real Express app and in-memory stores.
@@ -96,9 +96,10 @@ HTTP tests with supertest against the real Express app and in-memory stores.
 - Intake: rejects descriptions over the length limit before calling the model; returns a graceful fallback when the AI is off.
 - Leads: saves the lead and emails a report link; keeps the lead when the email provider fails; silently drops honeypot submissions; rejects an invalid email or unknown report; never puts contact details in the public report.
 
-### `share/share.test.ts` (5)
+### `share/share.test.ts` (6)
 - Serves the app with report-specific Open Graph and Twitter tags, and no email or company.
 - 404 with generic tags for an unknown report.
+- Sends no CSP, opener-policy or agent-cluster headers, so the share page behaves like the rest of the app.
 - Still serves the tags when the app HTML cannot be fetched.
 - Serves a preview image only for a saved report.
 - Renders a real 1200×630 PNG.
